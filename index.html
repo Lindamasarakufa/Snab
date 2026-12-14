@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SNAB - REAL</title></head>
+<body style="background:#ff9de2;margin:0;font-family:Arial;text-align:center">
+<div id="lock" style="background:white;padding:20px;border-radius:30px;max-width:95%;margin:10px auto">
+<h1>SNAB - REAL!</h1><h2>OWNER: RACHEAL ONLY!</h2>
+<p id="msg" style="background:#fdf4ff;padding:12px;border-radius:15px">Tap REGISTER! Phone will check YOUR hand / face!</p>
+<p id="status" style="background:#fef3c7;padding:10px;border-radius:15px">NOT registered yet!</p>
+<button onclick="registerOwner()" style="background:#06b6d4;color:white;padding:16px;border-radius:25px;border:none;font-size:18px">1 REGISTER My Hand / Face!</button><br><br>
+<button onclick="testOwner()" style="background:green;color:white;padding:16px;border-radius:25px;border:none;font-size:18px">2 TEST - Phone, Is It Racheal?</button>
+</div>
+<div id="snab" style="display:none;background:white;padding:20px;border-radius:30px;max-width:95%;margin:10px auto"><h1>Welcome OWNER Racheal!</h1><p>Phone RECOGNIZED You!</p><button onclick="document.getElementById('snab').style.display='none';document.getElementById('lock').style.display='block'" style="background:red;color:white;padding:12px;border-radius:25px;border:none">Lock Again To Test Stranger!</button></div>
+<script>
+function toB64(b){var s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+function fromB64(s){var bin=atob(s);var a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+function registerOwner(){document.getElementById('msg').innerHTML='Phone asking... Put YOUR hand / face NOW!';var ch=new Uint8Array(32);crypto.getRandomValues(ch);var uid=new Uint8Array(16);crypto.getRandomValues(uid);navigator.credentials.create({publicKey:{challenge:ch,rp:{name:'SNAB'},user:{id:uid,name:'Racheal',displayName:'Racheal'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000,attestation:'none'}}).then(function(c){localStorage.setItem('snab_owner',toB64(new Uint8Array(c.rawId)));document.getElementById('status').innerHTML='REGISTERED! Phone saved Racheal!';document.getElementById('msg').innerHTML='Done! Now tap TEST!';}).catch(function(e){document.getElementById('msg').innerHTML='FAILED: '+e.message;});}
+function testOwner(){var saved=localStorage.getItem('snab_owner');if(!saved){document.getElementById('msg').innerHTML='Tap REGISTER first!';return;}document.getElementById('msg').innerHTML='PHONE CHECKING... Put hand / face!';var ch=new Uint8Array(32);crypto.getRandomValues(ch);navigator.credentials.get({publicKey:{challenge:ch,allowCredentials:[{type:'public-key',id:fromB64(saved)}],userVerification:'required',timeout:60000}}).then(function(){document.getElementById('msg').innerHTML='YES! PHONE SAYS: This IS Racheal!';document.getElementById('lock').style.display='none';document.getElementById('snab').style.display='block';}).catch(function(e){document.getElementById('msg').innerHTML='BLOCKED! Phone says NOT Racheal! '+e.message;});}
+</script></body></html>
